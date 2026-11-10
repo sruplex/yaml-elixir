@@ -33,8 +33,11 @@ defmodule YAML.MixProject do
         assets: %{"media" => "media"},
         extras: [
           {"README.md", title: @name},
+          "guides/cookbook.md",
+          "guides/migrating_from_yaml_elixir.md",
           "CHANGELOG.md"
-        ]
+        ],
+        groups_for_extras: [Guides: ~r/guides\//]
       ]
     ]
   end
