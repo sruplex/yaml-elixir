@@ -1,6 +1,6 @@
 defmodule YAML do
   @moduledoc """
-  Documentation for YAML.
+  Super-fast YAML parser and encoder for Elixir.
   """
   alias YAML.ArgumentError
   alias YAML.AST.Document
@@ -17,7 +17,7 @@ defmodule YAML do
   @valid_schema_values [:failsafe, :json, :core, :yaml11]
 
   @doc """
-   Decodes YAML strings into Elixir data structures or AST.
+  Decodes YAML strings into Elixir data structures or AST.
   ## Options
     * `:detailed` - controls whether to return AST with metadata or simplified data
     (default: `false`)
@@ -76,8 +76,15 @@ defmodule YAML do
       iex> YAML.decode("ids: !set [1, 1, 2]", tags: %{"!set" => &MapSet.new/1})
       {:ok, %{"ids" => MapSet.new([1, 2])}}
 
-  """
+  A parse error has its `{line, column}`:
 
+      iex> {:error, error} = YAML.decode("name: [Ada")
+      iex> error.location
+      {1, 11}
+
+  """
+  @spec decode(binary(), keyword()) ::
+          {:ok, term()} | {:error, ParsingError.t() | ArgumentError.t()}
   def decode(binary, opts \\ []) when is_binary(binary) do
     with {:ok, opts} <- validate_opts(opts),
          {:ok, yaml} <- parse(binary, opts) do
@@ -85,6 +92,16 @@ defmodule YAML do
     end
   end
 
+  @doc """
+  Same as `decode/2`, but raises on error.
+
+  ## Examples
+
+      iex> YAML.decode!("a: 1")
+      %{"a" => 1}
+
+  """
+  @spec decode!(binary(), keyword()) :: term()
   def decode!(binary, opts \\ []) when is_binary(binary) do
     case decode(binary, opts) do
       {:ok, yaml} -> yaml
@@ -204,6 +221,7 @@ defmodule YAML do
     * Atoms are written as strings, except `nil`, `true`, `false`, `:nan`, `:"+inf"` and `:"-inf"`
     * `:nan`, `:"+inf"` and `:"-inf"` are written as `.nan`, `.inf` and `-.inf`
     * Dates and times are written as quoted ISO 8601 strings
+    * Strings that could be read as another type, such as `"1.10"`, `"yes"` or `"null"`, are quoted
     * Other structs are written through `YAML.Encoder`, and return an error without an implementation
 
   ## Examples

@@ -14,7 +14,7 @@
 
 > Super-fast YAML parser and encoder for Elixir 💥
 
- - ⚡️ **Super Fast:** 12–28× faster than `YamlElixir` and `:yamerl` by using a precompiled Rust library
+ - ⚡️ **Super Fast:** 12–38× faster than `YamlElixir` and `:yamerl` by using a precompiled Rust library
  - 🔄 **Elixir-first:** Encode and decode Elixir data with `@derive`, `:as`, and protocols for custom structs
  - 🌊 **Streaming Support:** Works with Elixir streams for both encoding and decoding large YAML documents
  - ✅ **Fully Compliant:** Passes all 400+ cases of the official YAML test suite
@@ -40,83 +40,18 @@ install Rust, set `YAML_BUILD=true` and add `{:rustler, "~> 0.38.0", runtime: fa
 
 ### Decoding
 
-To decode YAML, call the `YAML.decode/1` method:
+To decode YAML, call the `YAML.decode/2` method:
 
 ```elixir
-string = """
-invoice: 34843
-date   : 2001-01-23
-bill-to: &id001
-    given  : Chris
-    family : Dumars
-    address:
-        lines: |
-            458 Walkman Dr.
-            Suite #292
-        city    : Royal Oak
-        state   : MI
-        postal  : 48046
-ship-to: *id001
-product:
-    - sku         : BL394D
-      quantity    : 4
-      description : Basketball
-      price       : 450.00
-    - sku         : BL4438H
-      quantity    : 1
-      description : Super Hoop
-      price       : 2392.00
-tax  : 251.42
-total: 4443.52
-comments: >
-    Late afternoon is best.
-    Backup contact is Nancy
-    Billsmer @ 338-4338.
-"""
+YAML.decode("name: Ada\nlangs:\n  - elixir\n  - rust\n")
+# {:ok, %{"name" => "Ada", "langs" => ["elixir", "rust"]}}
+```
 
-YAML.decode(string)
-# {:ok,
-#  %{
-#    "bill-to" => %{
-#      "address" => %{
-#        "city" => "Royal Oak",
-#        "lines" => "458 Walkman Dr.\nSuite #292\n",
-#        "postal" => 48046,
-#        "state" => "MI"
-#      },
-#      "family" => "Dumars",
-#      "given" => "Chris"
-#    },
-#    "comments" => "Late afternoon is best. Backup contact is Nancy Billsmer @ 338-4338.\n",
-#    "date" => "2001-01-23",
-#    "invoice" => 34843,
-#    "product" => [
-#      %{
-#        "description" => "Basketball",
-#        "price" => 450.0,
-#        "quantity" => 4,
-#        "sku" => "BL394D"
-#      },
-#      %{
-#        "description" => "Super Hoop",
-#        "price" => 2392.0,
-#        "quantity" => 1,
-#        "sku" => "BL4438H"
-#      }
-#    ],
-#    "ship-to" => %{
-#      "address" => %{
-#        "city" => "Royal Oak",
-#        "lines" => "458 Walkman Dr.\nSuite #292\n",
-#        "postal" => 48046,
-#        "state" => "MI"
-#      },
-#      "family" => "Dumars",
-#      "given" => "Chris"
-#    },
-#    "tax" => 251.42,
-#    "total" => 4443.52
-# }}
+Input with many documents returns a list:
+
+```elixir
+YAML.decode("a: 1\n---\nb: 2")
+# {:ok, [%{"a" => 1}, %{"b" => 2}]}
 ```
 
 ### Encoding
@@ -124,59 +59,11 @@ YAML.decode(string)
 To encode Elixir data, call the `YAML.encode/2` method:
 
 ```elixir
-data = %{
-  "invoice" => 34843,
-  "date" => "2001-01-23",
-  "bill-to" => %{
-    "given" => "Chris",
-    "family" => "Dumars",
-    "address" => %{
-      "lines" => "458 Walkman Dr.\nSuite #292\n",
-      "city" => "Royal Oak",
-      "state" => "MI",
-      "postal" => 48046
-    }
-  },
-  "product" => [
-    %{"sku" => "BL394D", "quantity" => 4, "description" => "Basketball", "price" => 450.0},
-    %{"sku" => "BL4438H", "quantity" => 1, "description" => "Super Hoop", "price" => 2392.0}
-  ],
-  "tax" => 251.42,
-  "total" => 4443.52,
-  "comments" => "Late afternoon is best. Backup contact is Nancy Billsmer @ 338-4338.\n"
-}
-
-{:ok, yaml} = YAML.encode(data)
-IO.puts(yaml)
+YAML.encode(%{"name" => "Ada", "langs" => ["elixir", "rust"]})
+# {:ok, "---\nlangs:\n  - elixir\n  - rust\nname: Ada\n"}
 ```
 
-```yaml
----
-bill-to:
-  address:
-    city: Royal Oak
-    lines: |
-      458 Walkman Dr.
-      Suite #292
-    postal: 48046
-    state: MI
-  family: Dumars
-  given: Chris
-comments: "Late afternoon is best. Backup contact is Nancy Billsmer @ 338-4338.\n"
-date: "2001-01-23"
-invoice: 34843
-product:
-  - description: Basketball
-    price: 450.0
-    quantity: 4
-    sku: BL394D
-  - description: Super Hoop
-    price: 2392.0
-    quantity: 1
-    sku: BL4438H
-tax: 251.42
-total: 4443.52
-```
+### Structs
 
 To encode your own structs, derive or implement `YAML.Encoder`:
 
@@ -197,29 +84,13 @@ YAML.decode("name: Ada\nemail: ada@example.com", as: %User{})
 # {:ok, %User{name: "Ada", email: "ada@example.com", password: nil}}
 ```
 
-To decode custom tags such as `!money`, pass a function for each tag:
-
-```elixir
-YAML.decode("price: !money 12.50", tags: %{"!money" => &Decimal.new/1})
-# {:ok, %{"price" => Decimal.new("12.50")}}
-```
-
-### Files
-
-To read or write a whole file, use `YAML.decode_file/2` and `YAML.encode_file/3`:
-
-```elixir
-{:ok, config} = YAML.decode_file("config.yml")
-:ok = YAML.encode_file(config, "copy.yml")
-```
-
 ### Streaming
 
 To read a large file without loading it all, use `YAML.decode_stream/2`. A document over 256 KB is
 read in pieces of about 256 KB:
 
 ```elixir
-File.stream!("in.yml")
+File.stream!("in.yml", 65_536)
 |> YAML.decode_stream!()
 |> Stream.each(&IO.inspect/1)
 |> Stream.run()
@@ -231,17 +102,14 @@ document:
 ```elixir
 users
 |> YAML.encode_stream!()
-|> Stream.into(File.stream!("out.yml"))
+|> Stream.into(File.stream!("out.yml", [:delayed_write]))
 |> Stream.run()
 ```
 
-For more examples, see the [Cookbook](guides/cookbook.md). Coming from YamlElixir? See
+### More
+
+For more examples, see the [Cheatsheet](guides/cheatsheet.cheatmd). Coming from YamlElixir? See
 [Migrating from YamlElixir](guides/migrating_from_yaml_elixir.md).
-
-### Performance
-
-Inputs over 2 KB are parsed half a millisecond at a time, so a large file doesn't hold up other
-processes, and many files can be decoded at once.
 
 
 
