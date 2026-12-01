@@ -6,14 +6,6 @@ defmodule YAML.MixProject do
   @version "0.4.0"
   @github "https://github.com/sruplex/yaml-elixir"
 
-  # NOTE:
-  # To publish package or update docs, use the `docs`
-  # mix environment to not include support modules
-  # that are normally included in the `dev` environment
-  #
-  #   MIX_ENV=docs mix hex.publish
-  #
-
   def project do
     [
       # Project
@@ -25,7 +17,6 @@ defmodule YAML.MixProject do
       aliases: aliases(),
       deps: deps(),
       elixirc_paths: elixirc_paths(Mix.env()),
-      # The PLT is kept in priv/plts, so CI can cache it
       dialyzer: [plt_local_path: "priv/plts", plt_core_path: "priv/plts"],
 
       # ExDoc
@@ -49,13 +40,12 @@ defmodule YAML.MixProject do
   # Dependencies
   defp deps do
     [
-      {:rustler_precompiled, "~> 0.10.1", runtime: false},
-      # Only needed to build the native library from source, with YAML_BUILD=true
-      {:rustler, "~> 0.38.0", optional: true, runtime: false},
-      {:ex_doc, ">= 0.0.0", only: :docs},
-      {:inch_ex, ">= 0.0.0", only: :docs},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false}
+      {:dialyxir, "~> 1.4", only: [:dev, :test], runtime: false},
+      {:ex_doc, ">= 0.0.0", only: :dev},
+      {:inch_ex, ">= 0.0.0", only: :dev},
+      {:rustler, "~> 0.38.0", optional: true, runtime: false},
+      {:rustler_precompiled, "~> 0.10.1", runtime: false},
     ]
   end
 
@@ -87,7 +77,7 @@ defmodule YAML.MixProject do
       maintainers: ["Sruplex", "Sheharyar Naseer"],
       licenses: ["MIT"],
       files: ~w(
-        mix.exs lib README.md CHANGELOG.md LICENSE checksum-Elixir.YAML.Native.exs
+        mix.exs lib README.md CHANGELOG.md LICENSE
         native/yaml_parser/src native/yaml_parser/Cargo.toml native/yaml_parser/Cargo.lock
         native/yaml_parser/.cargo native/yaml_parser/Cross.toml
       ),
