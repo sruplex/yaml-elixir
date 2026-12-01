@@ -74,7 +74,7 @@ defmodule YAML.MixProject do
   defp package do
     [
       name: @app,
-      maintainers: ["Sruplex", "Sheharyar Naseer"],
+      maintainers: ["Sruplex", "Sheharyar Naseer", "Azeem Haider"],
       licenses: ["MIT"],
       files: ~w(
         mix.exs lib README.md CHANGELOG.md LICENSE
