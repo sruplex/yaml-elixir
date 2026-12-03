@@ -57,7 +57,8 @@ defmodule YAML.MixProject do
         "hex.audit",
         "credo --strict",
         "dialyzer"
-      ]
+      ],
+      prepare: ["rustler_precompiled.download YAML.Native --all --print"]
     ]
   end
 
