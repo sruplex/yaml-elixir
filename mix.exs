@@ -97,7 +97,7 @@ defmodule YAML.MixProject do
 
   # Package Description
   defp description do
-    "YAML Parsing and Encoding in Elixir"
+    "Super-fast YAML parser and encoder for Elixir"
   end
 
   # Package Information
