@@ -7,7 +7,7 @@ YAML
 [![Version](https://img.shields.io/hexpm/v/yaml.svg)](https://hex.pm/packages/yaml)
 [![License](https://img.shields.io/hexpm/l/yaml.svg)](LICENSE)
 
-> YAML Encoding and Decoding in Elixir
+> Super-fast YAML parser and encoder for Elixir 💥
 
 This library decodes YAML with a fast Rust parser and provides a clean and intuitive
 way to encode and decode YAML in Elixir.
