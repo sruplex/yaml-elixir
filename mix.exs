@@ -58,8 +58,37 @@ defmodule YAML.MixProject do
         "credo --strict",
         "dialyzer"
       ],
-      prepare: ["rustler_precompiled.download YAML.Native --all --print"]
+      prepare: ["rustler_precompiled.download YAML.Native --all --print"],
+      publish: [&prepare_release/1, "hex.publish"]
     ]
+  end
+
+  defp prepare_release(_args) do
+    tag = "v#{@version}"
+    checksum = "checksum-Elixir.YAML.Native.exs"
+    ready? = fn -> File.exists?(checksum) and File.read!(checksum) =~ "-#{tag}-" end
+
+    if git(["tag", "--list", tag]) == "", do: Mix.raise("Tag #{tag} doesn't exist")
+
+    if git(["diff", "--name-only", tag, "--", "native"]) != "",
+      do: Mix.raise("native/ changed since #{tag}, so the NIFs on GitHub don't match it")
+
+    if git(["status", "--porcelain"]) != "", do: Mix.raise("Commit your changes first")
+
+    unless ready?.() do
+      {_, status} = System.cmd("mix", ["prepare"], into: IO.stream())
+
+      if status != 0 or not ready?.(),
+        do: Mix.raise("mix prepare failed, check every NIF build for #{tag} passed")
+
+      git(["add", checksum])
+      git(["commit", "-qm", "Add checksum for #{tag}", "--", checksum])
+    end
+  end
+
+  defp git(args) do
+    {out, 0} = System.cmd("git", args)
+    out
   end
 
   # Compilation Paths
