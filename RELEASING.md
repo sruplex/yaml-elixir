@@ -13,16 +13,10 @@
    The "Build precompiled NIFs" workflow builds the parser for every platform and attaches the
    builds to the `v0.4.0` GitHub release.
 
-3. When every job has passed, download the builds to write their checksums, and commit the file:
+3. When every job has passed, publish to Hex:
 
    ```sh
-   mix rustler_precompiled.download YAML.Native --all --print
-   git add checksum-Elixir.YAML.Native.exs
+   mix publish
    ```
 
-4. Publish to Hex, and check that the printed file list has `checksum-Elixir.YAML.Native.exs`
-   and no `priv/native` files:
-
-   ```sh
-   MIX_ENV=docs mix hex.publish
-   ```
+   It writes and commits the checksum file if needed, then publishes.
