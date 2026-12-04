@@ -12,6 +12,13 @@ YAML
 This library decodes YAML with a fast Rust parser and provides a clean and intuitive
 way to encode and decode YAML in Elixir.
 
+ - ⚡️ **Fast:** Parses with a Rust parser, 12–28× faster than YamlElixir on real files, and
+   needs no Rust installed
+ - 🔄 **Both Ways:** Decodes and encodes, including your own structs with `@derive` and `:as`
+ - 🌊 **Streaming:** Reads large files in small pieces with `decode_stream/2`, and writes large
+   data one document at a time with `encode_stream/2`, so memory stays low
+ - ✅ **Correct:** Passes all 402 cases of the official YAML test suite
+
 
 
 ## Installation
