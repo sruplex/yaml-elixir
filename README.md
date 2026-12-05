@@ -1,5 +1,4 @@
-<img src="media/logo.svg" alt="YAML" width="300">
-=================================================
+<h1><img src="media/logo.svg" alt="YAML" width="300"></h1>
 
 [![CI](https://github.com/sruplex/yaml-elixir/actions/workflows/ci.yml/badge.svg)](https://github.com/sruplex/yaml-elixir/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-hexdocs-blue.svg)](https://hexdocs.pm/yaml)
