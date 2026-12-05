@@ -29,7 +29,12 @@ defmodule YAML.MixProject do
         main: "readme",
         source_ref: @tag,
         canonical: "https://hexdocs.pm/#{@app}",
-        extras: ["README.md", "CHANGELOG.md"]
+        logo: "media/logo.svg",
+        assets: %{"media" => "media"},
+        extras: [
+          {"README.md", title: @name},
+          "CHANGELOG.md"
+        ]
       ]
     ]
   end
@@ -76,7 +81,7 @@ defmodule YAML.MixProject do
       maintainers: ["Sruplex", "Sheharyar Naseer", "Azeem Haider"],
       licenses: ["MIT"],
       files: ~w(
-        mix.exs lib README.md CHANGELOG.md LICENSE #{@checksum}
+        mix.exs lib README.md CHANGELOG.md LICENSE #{@checksum} media/logo.svg
         native/yaml_parser/src native/yaml_parser/Cargo.toml native/yaml_parser/Cargo.lock
         native/yaml_parser/.cargo native/yaml_parser/Cross.toml
       ),
