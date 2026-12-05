@@ -26,7 +26,7 @@ defmodule YAML.MixProject do
       source_url: @github,
       homepage_url: @github,
       docs: [
-        main: @name,
+        main: "readme",
         source_ref: @tag,
         canonical: "https://hexdocs.pm/#{@app}",
         extras: ["README.md", "CHANGELOG.md"]
@@ -34,12 +34,10 @@ defmodule YAML.MixProject do
     ]
   end
 
-  # BEAM Application
   def application do
     [extra_applications: [:logger]]
   end
 
-  # Dependencies
   defp deps do
     [
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
@@ -65,16 +63,13 @@ defmodule YAML.MixProject do
     ]
   end
 
-  # Compilation Paths
   defp elixirc_paths(:test), do: ["lib", "test/support"]
   defp elixirc_paths(_env), do: ["lib"]
 
-  # Package Description
   defp description do
     "Super-fast YAML parser and encoder for Elixir"
   end
 
-  # Package Information
   defp package do
     [
       name: @app,

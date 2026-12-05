@@ -237,16 +237,6 @@ processes, and many files can be decoded at once.
 
 
 
-## Roadmap
-
- - [x] Decoder
-     - [x] Multiple docs
- - [x] Encoder
- - [x] Streaming
- - [x] Tests
- - [x] CI
-
-
 ## License
 
 MIT, see [LICENSE](LICENSE).
