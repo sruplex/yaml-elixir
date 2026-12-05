@@ -1,8 +1,6 @@
-<h1>
-  <a href="https://yaml.hexdocs.pm">
-    <img src="media/logo.svg" alt="YAML" width="250">
-  </a>
-</h1>
+<a href="https://yaml.hexdocs.pm">
+  <img src="media/logo.svg" alt="YAML" width="250">
+</a>
 
 [![CI](https://github.com/sruplex/yaml-elixir/actions/workflows/ci.yml/badge.svg)](https://github.com/sruplex/yaml-elixir/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-hexdocs-blue.svg)](https://hexdocs.pm/yaml)
