@@ -4,7 +4,9 @@ defmodule YAML.MixProject do
   @app :yaml
   @name "YAML"
   @version "0.5.1"
+  @tag "v#{@version}"
   @github "https://github.com/sruplex/yaml-elixir"
+  @checksum "checksum-Elixir.YAML.Native.exs"
 
   def project do
     [
@@ -25,8 +27,8 @@ defmodule YAML.MixProject do
       homepage_url: @github,
       docs: [
         main: @name,
+        source_ref: @tag,
         canonical: "https://hexdocs.pm/#{@app}",
-        source_ref: "v#{@version}",
         extras: ["README.md", "CHANGELOG.md"]
       ]
     ]
@@ -59,36 +61,8 @@ defmodule YAML.MixProject do
         "dialyzer"
       ],
       prepare: ["rustler_precompiled.download YAML.Native --all --print"],
-      publish: [&prepare_release/1, "hex.publish"]
+      publish: [&release_checks/1, "hex.publish"]
     ]
-  end
-
-  defp prepare_release(_args) do
-    tag = "v#{@version}"
-    checksum = "checksum-Elixir.YAML.Native.exs"
-    ready? = fn -> File.exists?(checksum) and File.read!(checksum) =~ "-#{tag}-" end
-
-    if git(["tag", "--list", tag]) == "", do: Mix.raise("Tag #{tag} doesn't exist")
-
-    if git(["diff", "--name-only", tag, "--", "native"]) != "",
-      do: Mix.raise("native/ changed since #{tag}, so the NIFs on GitHub don't match it")
-
-    if git(["status", "--porcelain"]) != "", do: Mix.raise("Commit your changes first")
-
-    unless ready?.() do
-      {_, status} = System.cmd("mix", ["prepare"], into: IO.stream())
-
-      if status != 0 or not ready?.(),
-        do: Mix.raise("mix prepare failed, check every NIF build for #{tag} passed")
-
-      git(["add", checksum])
-      git(["commit", "-qm", "Add checksum for #{tag}", "--", checksum])
-    end
-  end
-
-  defp git(args) do
-    {out, 0} = System.cmd("git", args)
-    out
   end
 
   # Compilation Paths
@@ -107,12 +81,45 @@ defmodule YAML.MixProject do
       maintainers: ["Sruplex", "Sheharyar Naseer", "Azeem Haider"],
       licenses: ["MIT"],
       files: ~w(
-        mix.exs lib README.md CHANGELOG.md LICENSE
-        checksum-Elixir.YAML.Native.exs
+        mix.exs lib README.md CHANGELOG.md LICENSE #{@checksum}
         native/yaml_parser/src native/yaml_parser/Cargo.toml native/yaml_parser/Cargo.lock
         native/yaml_parser/.cargo native/yaml_parser/Cross.toml
       ),
       links: %{"GitHub" => @github}
     ]
+  end
+
+  # Custom Checks
+  defp release_checks(_args) do
+    cond do
+      git(~w[tag --list #{@tag}]) == "" ->
+        Mix.raise("Tag #{@tag} doesn't exist")
+
+      git(~w[diff --name-only #{@tag} -- native]) != "" ->
+        Mix.raise("native/ has changed since #{@tag} so the NIFs need to be recompiled")
+
+      git(~w[status --porcelain]) != "" ->
+        Mix.raise("Uncommitted changes in the code")
+
+      not checksums_match_tag?() ->
+        Mix.raise("Checksum entries do not match the tag #{@tag}")
+
+      true ->
+        :ok
+    end
+  end
+
+  defp checksums_match_tag? do
+    with {:ok, contents} <- File.read(@checksum),
+         {:ok, {:%{}, _, [_ | _] = entries}} <- Code.string_to_quoted(contents) do
+      Enum.all?(entries, fn {name, _cs} -> name =~ @tag end)
+    else
+      _ -> false
+    end
+  end
+
+  defp git(args) do
+    {out, 0} = System.cmd("git", args)
+    out
   end
 end
