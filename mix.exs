@@ -45,7 +45,7 @@ defmodule YAML.MixProject do
       {:ex_doc, ">= 0.0.0", only: :dev},
       {:inch_ex, ">= 0.0.0", only: :dev},
       {:rustler, "~> 0.38.0", optional: true, runtime: false},
-      {:rustler_precompiled, "~> 0.10.1", runtime: false}
+      {:rustler_precompiled, "~> 0.9", runtime: false}
     ]
   end
 
