@@ -3,6 +3,13 @@ Changelog
 
 
 
+[v0.5.1]
+--------
+
+- [Chore] Relax `:rustler_precompiled` dependency to allow `0.9.x`.
+
+
+
 [v0.5.0]
 --------
 
@@ -58,7 +65,8 @@ Changelog
 
 
 
-[Unreleased]: https://github.com/sruplex/yaml-elixir/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/sruplex/yaml-elixir/compare/v0.5.1...HEAD
+[v0.5.1]: https://github.com/sruplex/yaml-elixir/compare/v0.5.0...v0.5.1
 [v0.5.0]: https://github.com/sruplex/yaml-elixir/compare/v0.3.0...v0.5.0
 [v0.4.0]: https://github.com/sruplex/yaml-elixir/commit/feeaf37ee8be19c23e197519f5ff89929ac1ce2c
 [v0.3.0]: https://github.com/sruplex/yaml-elixir/compare/v0.2.0...v0.3.0
