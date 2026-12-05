@@ -1,22 +1,34 @@
-# Releasing
+Publishing Releases
+===================
 
-1. Set the new version in `mix.exs`, rename `Unreleased` in `CHANGELOG.md` to it with the date,
-   and update the version in the `README.md` install line. Merge this to `main`.
+1. Pull latest `main` and switch to it.
 
-2. Tag `main` with the version and push the tag:
+2. Set the new version in `mix.exs`, update `README.md`, and add its entry to `CHANGELOG.md`.
 
-   ```sh
-   git tag v0.4.0
-   git push origin v0.4.0
-   ```
-
-   The "Build precompiled NIFs" workflow builds the parser for every platform and attaches the
-   builds to the `v0.4.0` GitHub release.
-
-3. When every job has passed, publish to Hex:
+3. Commit your changes, then tag and push the release. Example:
 
    ```sh
-   mix publish
+   release=v0.1.0
+
+   git add mix.exs CHANGELOG.md README.md
+   git commit -m "Release $release"
+   git tag "$release"
+   git push origin main --tags
    ```
 
-   It writes and commits the checksum file if needed, then publishes.
+4. Wait for the "Build precompiled NIFs" workflow jobs to pass. This will attach the build artifacts
+   to the GitHub release.
+
+5. Download the builds, generate the checksum file, and commit it.
+
+   ```sh
+   mix release.prepare
+   git add checksum-Elixir.YAML.Native.exs
+   git commit -m "Generate checksums for $release"
+   ```
+
+6. Perform pre-publish checks and publish the package to Hex.
+
+   ```sh
+   mix release.publish
+   ```
