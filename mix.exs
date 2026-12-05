@@ -60,8 +60,8 @@ defmodule YAML.MixProject do
         "credo --strict",
         "dialyzer"
       ],
-      prepare: ["rustler_precompiled.download YAML.Native --all --print"],
-      publish: [&release_checks/1, "hex.publish"]
+      "release.prepare": ["rustler_precompiled.download YAML.Native --all --print"],
+      "release.publish": [&release_checks/1, "hex.publish"]
     ]
   end
 
